@@ -1,0 +1,66 @@
+================================================================================
+                    MANUAL OPERACIONAL - GERADOR XML DUIMP
+================================================================================
+
+1. VISÃO GERAL
+--------------------------------------------------------------------------------
+Este utilitário automatiza a extração de dados do Extrato da DUIMP em PDF e gera 
+o arquivo XML padronizado para importação de notas fiscais de entrada no ERP,
+garantindo o rateio proporcional de frete, pesos e impostos federais (II, PIS, COFINS).
+
+
+2. PASSO A PASSO PARA O ATENDIMENTO
+--------------------------------------------------------------------------------
+1. Abra o executável "gerador_duimp_auto.exe".
+2. Clique no botão verde: [ CARREGAR EXTRATO DUIMP (PDF) ].
+3. Selecione o arquivo em PDF do Extrato da DUIMP enviado pelo cliente.
+4. O sistema preencherá automaticamente:
+   - Número da DUIMP e datas.
+   - Cotação do dólar e despesas aduaneiras (AFRMM).
+   - Valores Aduaneiros (FOB e CIF).
+   - Lista completa de mercadorias com rateio de frete e pesos.
+
+
+3. PONTOS DE CONFERÊNCIA OBRIGATÓRIA ANTES DE GERAR O XML
+--------------------------------------------------------------------------------
+a) Aba "Dados da DUIMP":
+   - Despesas Aduan. (AFRMM): Verifique se o valor corresponde ao total pago na guia
+     do AFRMM. Se não vier preenchido automaticamente, informe o valor da guia.
+   - Taxa Siscomex: Padrão R$ 154,23 (ajustar se houver valor divergente no PDF).
+
+b) Aba "Itens e Rateio Proporcional":
+   - Código do Item: Verifique se o código do produto corresponde ao código
+     cadastrado no sistema/ERP (ex.: código numérico "4", "5" ou texto "HELANCA").
+     O operador pode ajustar o código diretamente se necessário.
+
+
+4. GERANDO O ARQUIVO FINAL
+--------------------------------------------------------------------------------
+1. Clique no botão azul: [ GERAR XML DA DUIMP ].
+2. Escolha o local para salvar o arquivo (o nome sugerido já vem como DUIMP_<NUMERO>.xml).
+3. Envie o arquivo gerado ao cliente ou anexe diretamente ao chamado.
+
+
+5. REGRAS DE CÁLCULO E TRIBUTAÇÃO EMBUTIDAS NO SISTEMA
+--------------------------------------------------------------------------------
+- Frete e Seguro Globais (<FRETE> e <SEGURO>):
+  Permanecem estritamente zerados (0.0000). O frete internacional já compõe o 
+  Valor Aduaneiro CIF. Se informado nessas tags, haveria bitributação de PIS/COFINS.
+
+- Unitário em Dólar (<VALORUNITARIODOLAR>):
+  Calculado pela soma do valor FOB unitário com o frete proporcional por KG:
+  Frete USD/KG = Frete Internacional USD / Peso Líquido Total
+  Unitário USD = Valor Unitário FOB + Frete USD/KG
+
+- Impostos Proporcionais por Item:
+  Calculados diretamente sobre a Base em Reais de cada item:
+  Base R$ = Quantidade * Unitário USD * Cotação Dólar
+  * II: 26,00% sobre a base.
+  * PIS: 2,10% sobre a base.
+  * COFINS: 10.25% sobre a base.
+  (O último item compensa automaticamente eventuais centavos de arredondamento).
+
+- Rateio de Peso Bruto (<PESO_BRUTO>):
+  Rateado proporcionalmente pela relação entre o Peso Líquido do item e o 
+  Peso Líquido total da carga.
+================================================================================
